@@ -207,8 +207,12 @@ namespace OmenMon.AppGui {
             SetBacklight(Context.Op.Platform.System.GetKbdBacklight()
                 == BiosData.Backlight.On ? true : false, true); // Defer update
 
-            // Get the color table
-            SetColors(Context.Op.Platform.System.GetKbdColor());
+            // Get the color table: when synced with the display brightness,
+            // the keyboard shows dimmed colors, so use the full-brightness ones
+            if(Context.KbdSync != null && Context.KbdSync.IsEnabled)
+                SetColors(Context.KbdSync.GetBase());
+            else
+                SetColors(Context.Op.Platform.System.GetKbdColor());
 
         }
 
@@ -218,8 +222,10 @@ namespace OmenMon.AppGui {
             // Set the backlight state
             Context.Op.Platform.System.SetKbdBacklight(this.IsBacklight);
 
-            // Set the color table
-            Context.Op.Platform.System.SetKbdColor(new BiosData.ColorTable(ColorArray, true));
+            // Set the color table (dimmed to the display brightness if synced)
+            Context.Op.Platform.System.SetKbdColor(Context.KbdSync != null ?
+                Context.KbdSync.Apply(ColorArray)
+                : new BiosData.ColorTable(ColorArray, true));
 
         }
 #endregion

@@ -108,6 +108,7 @@ namespace OmenMon.AppGui {
 
         private const string I_KBD = Gui.M_SUB + Gui.G_KBD;
         private const string I_KBD_BACKLIGHT = Gui.M_ACT + Gui.G_KBD + "Backlight";
+        private const string I_KBD_BRIGHTNESS_SYNC = Gui.M_ACT + Gui.G_KBD + "BrightnessSync";
 
         private const string I_SET = Gui.M_SUB + Gui.G_SET;
         private const string I_SET_STAY_TOP = Gui.M_ACT + Gui.G_SET + "StayTop";
@@ -195,11 +196,28 @@ namespace OmenMon.AppGui {
             } else
 
                 // Make a platform call otherwise
+                // (dimmed to the display brightness if synced)
                 Context.Op.Platform.System.SetKbdColor(
-                    Config.ColorPreset[((ToolStripMenuItem) sender).Name.Remove(0, P_KBD_COLOR_PRESET.Length)]);
+                    Context.KbdSync.Apply(GuiKbdSync.GetArray(
+                        Config.ColorPreset[((ToolStripMenuItem) sender).Name.Remove(0, P_KBD_COLOR_PRESET.Length)])));
 
             // Update the menu section
             UpdateKbdColorPreset();
+
+        }
+
+        // Toggles whether the keyboard brightness follows the display brightness
+        private void EventActionKbdBrightnessSync(object sender, EventArgs e) {
+
+            // Toggle the setting
+            Context.KbdSync.SetEnabled(!((ToolStripMenuItem) sender).Checked);
+
+            // Update the main form, if open
+            if(Context.FormMain != null && Context.FormMain.Kbd != null)
+                Context.FormMain.UpdateKbd();
+
+            // Update the menu
+            ((ToolStripMenuItem) sender).Checked = Config.KbdBrightnessSync;
 
         }
 
@@ -660,6 +678,7 @@ namespace OmenMon.AppGui {
             MenuKbd.DropDown.Opening += EventDropDownOpening;
             MenuKbd.DropDownItems.AddRange(new ToolStripItem[] {
                 new ToolStripMenuItem(Config.Locale.Get(Config.L_GUI_MENU + I_KBD_BACKLIGHT), null, EventActionBacklight, I_KBD_BACKLIGHT),
+                new ToolStripMenuItem(Config.Locale.Get(Config.L_GUI_MENU + I_KBD_BRIGHTNESS_SYNC), null, EventActionKbdBrightnessSync, I_KBD_BRIGHTNESS_SYNC),
                 new ToolStripSeparator(),
             });
 
@@ -884,6 +903,10 @@ namespace OmenMon.AppGui {
                 // Disable on unsupported devices
                 ((ToolStripMenuItem) MenuKbd.DropDownItems[I_KBD_BACKLIGHT]).Enabled = false;
 
+            // Display brightness sync
+            ((ToolStripMenuItem) MenuKbd.DropDownItems[I_KBD_BRIGHTNESS_SYNC]).Enabled = Context.KbdSync.IsSupported;
+            ((ToolStripMenuItem) MenuKbd.DropDownItems[I_KBD_BRIGHTNESS_SYNC]).Checked = Context.KbdSync.IsEnabled;
+
         }
 
         // Updates the checkboxes in the keyboard color menu
@@ -904,7 +927,10 @@ namespace OmenMon.AppGui {
             }
 
             // Retrieve the current color table
-            BiosData.ColorTable colorNow = Context.Op.Platform.System.GetKbdColor();
+            // (the full-brightness one, if synced with the display brightness)
+            BiosData.ColorTable colorNow = Context.KbdSync.IsEnabled ?
+                Context.KbdSync.GetBaseTable()
+                : Context.Op.Platform.System.GetKbdColor();
 
             // Iterate through the color presets
             foreach(ToolStripItem item in MenuKbd.DropDownItems)

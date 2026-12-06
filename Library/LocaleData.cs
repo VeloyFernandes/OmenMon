@@ -226,6 +226,7 @@ namespace OmenMon.Library.Locale {
                 ["GuiMenuActGpuModeOptimus"] = "Optimus Soft-Switching",
                 ["GuiMenuSubKbd"] = "Keyboard",
                 ["GuiMenuActKbdBacklight"] = "Backlight",
+                ["GuiMenuActKbdBrightnessSync"] = "Sync with Display Brightness",
                 ["GuiMenuActKbdColorPresetDefaultApp"] = "OmenMon Cool",
                 ["GuiMenuActKbdColorPresetDefaultOem"] = "OEM Default",
                 ["GuiMenuSubSet"] = "Settings",

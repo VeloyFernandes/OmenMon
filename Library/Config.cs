@@ -224,6 +224,15 @@ namespace OmenMon.Library {
                     if(GetWord(xml, XmlPrefix + "GuiTipDuration", out value))
                         GuiTipDuration = value;
 
+                    if(GetBool(xml, XmlPrefix + "KbdBrightnessSync", out flag))
+                        KbdBrightnessSync = flag;
+
+                    if(GetWord(xml, XmlPrefix + "KbdBrightnessSyncMin", out value))
+                        KbdBrightnessSyncMin = value > 100 ? (ushort) 100 : value;
+
+                    if(xml.SelectSingleNode(XmlPrefix + "KbdBrightnessSyncColor") != null)
+                        KbdBrightnessSyncColor = GetString(xml, XmlPrefix + "KbdBrightnessSyncColor");
+
                     if(GetBool(xml, XmlPrefix + "KeyToggleFanProgram", out flag))
                         KeyToggleFanProgram = flag;
 
@@ -525,6 +534,9 @@ namespace OmenMon.Library {
                     SetString(xml, XmlPrefixKeyCustomAction + "ExecCmd", KeyCustomActionExecCmd);
                     SetString(xml, XmlPrefixKeyCustomAction + "ExecArgs", KeyCustomActionExecArgs);
                     SetBool(xml, XmlPrefixKeyCustomAction + "Minimized", KeyCustomActionMinimized);
+                    SetBool(xml, XmlPrefix + "KbdBrightnessSync", KbdBrightnessSync);
+                    SetUInt(xml, XmlPrefix + "KbdBrightnessSyncMin", (uint) KbdBrightnessSyncMin);
+                    SetString(xml, XmlPrefix + "KbdBrightnessSyncColor", KbdBrightnessSyncColor);
                     SetBool(xml, XmlPrefix + "KeyToggleFanProgram", KeyToggleFanProgram);
                     SetBool(xml, XmlPrefix + "KeyToggleFanProgramCycleAll", KeyToggleFanProgramCycleAll);
                     SetBool(xml, XmlPrefix + "KeyToggleFanProgramShowGuiFirst", KeyToggleFanProgramShowGuiFirst);

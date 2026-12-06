@@ -32,6 +32,9 @@ namespace OmenMon.AppGui {
         // Stores the class managing the dynamic notification icon
         internal GuiIcon Icon;
 
+        // Stores the keyboard-to-display brightness sync class
+        internal GuiKbdSync KbdSync;
+
         // Stores the menu
         internal GuiMenu Menu;
 
@@ -72,6 +75,9 @@ namespace OmenMon.AppGui {
 
             // Initialize the operation-running class
             this.Op = new GuiOp(Context);
+
+            // Initialize the keyboard brightness sync class
+            this.KbdSync = new GuiKbdSync(Context);
 
             // Initialize the icon management class
             this.Icon = new GuiIcon(Context);
@@ -125,6 +131,8 @@ namespace OmenMon.AppGui {
 
             if(isDisposing && this.Components != null)
                 this.Components.Dispose();
+                if(this.KbdSync != null)
+                    this.KbdSync.Dispose();
 
             // Perform the usual tasks
             base.Dispose(isDisposing);
@@ -283,6 +291,10 @@ namespace OmenMon.AppGui {
                 this.UpdateMonitorTick = 0;
             if(this.UpdateProgramTick >= Config.UpdateProgramInterval)
                 this.UpdateProgramTick = 0;
+
+            // Follow the display brightness with the keyboard, if enabled
+            if(this.KbdSync != null)
+                this.KbdSync.Update();
 
             // Update the fan program or extend the countdown
             if(this.UpdateProgramTick++ == 0) {

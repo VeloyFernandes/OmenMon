@@ -219,6 +219,17 @@ namespace OmenMon.Library {
         public static string KeyCustomActionExecArgs = "";
         public static bool KeyCustomActionMinimized = false;
 
+        // Scale the keyboard backlight colors with the display brightness
+        public static bool KbdBrightnessSync = false;
+
+        // Lowest keyboard brightness level [%] while synced,
+        // so the keyboard never goes fully dark (0 allows it)
+        public static ushort KbdBrightnessSyncMin = 0;
+
+        // Full-brightness keyboard colors the scaling starts from
+        // (kept so dimmed colors are never mistaken for the chosen ones)
+        public static string KbdBrightnessSyncColor = "";
+
         // Use the Omen key to control fan program
         // (as long as KeyCustomAction is set to false)
         public static bool KeyToggleFanProgram = false;
